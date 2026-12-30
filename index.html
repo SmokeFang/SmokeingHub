@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian" data-density="bubbles">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <title>Smoking Hub</title>
+  <script>
+    (function(){
+      try {
+        var p = null;
+        var raw = localStorage.getItem("5msg_prefs_v2") || localStorage.getItem("5msg_prefs_v1");
+        if (raw) p = JSON.parse(raw);
+        var m = document.cookie.match(/(?:^|;\s*)5msg_ui=([^;]+)/);
+        if (m) {
+          var ck = JSON.parse(decodeURIComponent(m[1]));
+          if (!p || (ck.prefsUpdatedAt || 0) > (p.prefsUpdatedAt || 0)) p = Object.assign({}, p || {}, ck);
+        }
+        if (p) {
+          if (p.theme) document.documentElement.dataset.theme = p.theme;
+          if (p.density) document.documentElement.dataset.density = p.density;
+          if (p.privacyBlur) document.documentElement.classList.add("privacy-blur");
+          if (p.minimalMode) document.documentElement.classList.add("minimal-mode");
+        }
+      } catch(e) {}
+    })();
+  </script>
+  <meta name="description" content="Fast, direct end-to-end encrypted messaging, voice & video calls." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b1b1b'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Arial,sans-serif' font-size='23' font-weight='700' fill='%23eeeeee'%3ES%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css?v=smoke2" />
+</head>
+<body>
+  <div class="sh-intro" aria-hidden="true"><div class="sh-smoke sh-smoke-a"></div><div class="sh-smoke sh-smoke-b"></div><div class="sh-smoke sh-smoke-c"></div><div class="sh-intro-title">Smokeing Hub</div></div>
+  <div id="app" class="app-shell">
+    <div id="sidebar-backdrop" class="backdrop" hidden></div>
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Navigation">
+      <div class="sidebar-top">
+        <button id="btn-sidebar-toggle" class="icon-btn" type="button" title="Toggle sidebar (Ctrl+B)" aria-label="Toggle sidebar" data-icon="sidebar" data-icon-size="16"></button>
+        <div class="brand-mark" id="brand-home" title="Msg — Direct E2EE">
+          <span class="brand-glyph" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.1 6.4L20.5 10.5l-6.4 2.1L12 19l-2.1-6.4L3.5 10.5l6.4-2.1z"/></svg>
+          </span>
+          <span class="brand-wordmark">Smokeing Hub</span>
+        </div>
+        <div class="sidebar-top-right">
+          <button id="nav-new" class="icon-btn" type="button" title="New chat (Ctrl+N)" aria-label="New chat" data-icon="plus" data-icon-size="16"></button>
+          <button id="nav-admin" class="admin-chip-btn" type="button" title="Admin Inbox (Ctrl+Shift+A)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>
+            <span id="nav-admin-badge">Admin</span>
+          </button>
+        </div>
+      </div>
+    <a href="watch.html" style="display:block;padding:8px 16px;color:inherit;text-decoration:none;text-align:center">Watch room</a>
+      <!-- Segmented Tabs: Chats / Online / Friends -->
+      <div class="sidebar-tabs" role="tablist">
+        <button class="stab active" data-stab="chats" type="button" role="tab">
+          <span>Chats</span>
+          <span id="stab-chats-badge" class="stab-count" hidden>0</span>
+        </button>
+        <button class="stab" data-stab="online" type="button" role="tab">
+          <span class="online-mini-dot"></span>
+          <span>Online</span>
+          <span id="stab-online-count" class="stab-count muted">0</span>
+        </button>
+        <button class="stab" data-stab="friends" type="button" role="tab">
+          <span>Friends</span>
+          <span id="stab-friends-count" class="stab-count muted">0</span>
+        </button>
+      </div>
+
+      <!-- Scrollable Sidebar Content -->
+      <div class="sidebar-scroll">
+        <div id="stab-panel-chats">
+          <button id="btn-keep-memo" class="keep-memo-btn" type="button" title="Personal E2EE self-chat &amp; cloud locker (Ctrl+0)">
+            <span class="keep-memo-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            </span>
+            <span class="keep-memo-text">
+              <span class="keep-memo-title">Keep Memo</span>
+              <span class="keep-memo-sub">Personal notes, links &amp; files</span>
+            </span>
+            <kbd class="keep-memo-kbd">Ctrl+0</kbd>
+          </button>
+
+          <section id="pinned-section" class="sidebar-section" hidden>
+            <button id="toggle-pinned" class="section-head" type="button">
+              <span>Pinned</span>
+              <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div id="pinned-list" class="thread-list"></div>
+          </section>
+
+          <section class="sidebar-section">
+            <div class="section-head-row">
+              <button id="toggle-chats" class="section-head" type="button">
+                <span id="chats-section-title">Conversations</span>
+                <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div style="display:flex;align-items:center;gap:3px">
+                <button id="btn-new-group" class="icon-btn tiny" type="button" title="Create E2EE Group Chat" data-icon="users" data-icon-size="14"></button>
+                <button id="btn-thread-filter" class="icon-btn tiny" type="button" title="Filter chats">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <line x1="4" y1="7" x2="20" y2="7"></line>
+                    <line x1="7" y1="12" x2="17" y2="12"></line>
+                    <line x1="10" y1="17" x2="14" y2="17"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div id="filter-chips" class="filter-chips" hidden>
+              <button class="fchip active" data-filter="all" type="button">All</button>
+              <button class="fchip" data-filter="unread" type="button">Unread</button>
+              <button class="fchip" data-filter="online" type="button">Online</button>
+            </div>
+            <div id="thread-list" class="thread-list"></div>
+          </section>
+        </div>
+
+        <div id="stab-panel-online" hidden>
+          <div class="dir-hint">People active right now. Only public username, avatar &amp; bio are visible.</div>
+          <div id="online-list" class="user-dir-list"></div>
+        </div>
+
+        <div id="stab-panel-friends" hidden>
+          <div class="dir-actions-row">
+            <button id="btn-open-saved" class="dir-pill-btn" type="button">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+              <span>Saved Messages</span>
+              <span id="saved-count-badge" class="stab-count muted">0</span>
+            </button>
+          </div>
+          <div id="friends-list" class="user-dir-list"></div>
+        </div>
+      </div>
+
+      <!-- Quick Action Bar -->
+      <div class="sidebar-quick-strip">
+        <button id="nav-themes" class="qstrip-btn" type="button" title="Themes (Ctrl+T)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="13.5" cy="6.5" r=".7" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".7" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".7" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".7" fill="currentColor"/><path d="M12 2a10 10 0 0 0 0 20 1.8 1.8 0 0 0 1.8-1.8c0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2a1.8 1.8 0 0 1 1.8-1.8H17a5 5 0 0 0 5-5c0-4.97-4.48-9-10-9z"/></svg>
+          <span>Themes</span>
+        </button>
+        <button id="nav-qr" class="qstrip-btn" type="button" title="My QR Code &amp; Add by ID">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M18 18h3v3h-3z"/></svg>
+          <span>QR / ID</span>
+        </button>
+        <button id="nav-media" class="qstrip-btn" type="button" title="Shared Media" hidden>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-4.5 4.5-2.5-2.5L3 19"/></svg>
+          <span>Media</span>
+        </button>
+        <button id="nav-account" class="qstrip-btn" type="button" title="Saved Account / Sync">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          <span id="nav-account-label">Account</span>
+        </button>
+      </div>
+
+      <!-- Bottom Identity Footer -->
+      <div class="sidebar-footer">
+        <button id="btn-user-card" class="user-card" type="button" title="Edit username, bio & profile picture">
+          <span id="sidebar-avatar-host" class="av-host"></span>
+          <span class="user-meta">
+            <span id="sidebar-username" class="user-name">Anonymous</span>
+            <span class="user-sub">
+              <span id="sidebar-role">Guest</span>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </span>
+        </button>
+        <button id="btn-footer-action" class="icon-btn" type="button" title="Wipe session">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-stage">
+      <!-- Auto-Update Ready Bar (shown only if mid-call/typing when new deploy arrives) -->
+      <div id="update-banner" class="update-banner" hidden>
+        <span class="status-dot live"></span>
+        <span>A newer version of Msg is live</span>
+        <button id="btn-apply-update" class="update-apply-btn" type="button">Update now</button>
+      </div>
+
+      <!-- Top Header with Top-Center Command Tablet -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-open-sidebar" class="icon-btn mobile-or-collapsed" type="button" title="Open sidebar (Ctrl+B)" aria-label="Open sidebar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2.5"></rect>
+              <line x1="9" y1="4" x2="9" y2="20"></line>
+            </svg>
+          </button>
+          <button id="btn-peer-header" class="peer-header-btn" type="button" title="Conversation details">
+            <span id="topbar-avatar-host" class="av-host"></span>
+            <span class="peer-header-text">
+              <span id="active-thread-title" class="peer-header-title">Direct with 5ivesaw</span>
+              <span id="active-thread-sub" class="peer-header-sub">Encrypted</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Top-Center Sleek Command Tablet -->
+        <button id="btn-command-tablet" class="command-tablet" type="button" title="Open Command Hub (Ctrl+K)">
+          <span id="tablet-dot" class="status-dot connecting"></span>
+          <svg class="tablet-search-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+          <span id="tablet-label" class="tablet-label">Command Hub…</span>
+          <kbd class="tablet-kbd">Ctrl+K</kbd>
+        </button>
+
+        <div class="topbar-right">
+          <button id="btn-voice-call" class="icon-btn call-action-btn" type="button" title="Encrypted Voice Call" data-icon="phone" data-icon-size="15"></button>
+          <button id="btn-video-call" class="icon-btn call-action-btn" type="button" title="Encrypted Video Call" data-icon="video" data-icon-size="15"></button>
+          <button id="btn-topbar-themes" class="icon-btn" type="button" title="Change Theme (Ctrl+T)" data-icon="palette" data-icon-size="15"></button>
+          <button id="btn-chat-search" class="icon-btn" type="button" title="Find in chat (Ctrl+F)" data-icon="search" data-icon-size="15"></button>
+          <button id="btn-inspector-toggle" class="icon-btn" type="button" title="Toggle details panel" data-icon="panelRight" data-icon-size="15"></button>
+        </div>
+      </header>
+
+      <!-- Per-Chat View Switcher: Chat / Albums / Notes / Code + Real Games -->
+      <div id="chat-view-bar" class="chat-view-bar">
+        <div class="chat-view-tabs" role="tablist">
+          <button class="cv-tab active" data-cview="chat" type="button" role="tab">Chat</button>
+          <button class="cv-tab" data-cview="albums" type="button" role="tab">
+            <span>Albums</span>
+            <span id="cv-albums-count" class="cv-count" hidden>0</span>
+          </button>
+          <button class="cv-tab" data-cview="notes" type="button" role="tab">
+            <span>Notes</span>
+            <span id="cv-notes-count" class="cv-count" hidden>0</span>
+          </button>
+          <button class="cv-tab" data-cview="code" type="button" role="tab">
+            <span>Code</span>
+            <span id="cv-code-live" class="online-mini-dot" hidden></span>
+          </button>
+        </div>
+        <div class="chat-view-right">
+          <button id="btn-open-games" class="cv-action-btn" type="button" title="Play real online multiplayer games together (Lichess, Gartic, Skribbl, JKLM, Roblox invite…)">
+            <span data-icon="gamepad" data-icon-size="13"></span>
+            <span>Games</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- In-Chat Search Bar (Ctrl+F) -->
+      <div id="inchat-search-bar" class="inchat-search-bar" hidden>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+        <input id="inchat-search-input" type="search" name="chat_find_q" autocomplete="off" data-lpignore="true" data-1p-ignore="true" readonly placeholder="Find messages in this chat…" />
+        <span id="inchat-search-count" class="inchat-count">0</span>
+        <button id="inchat-prev" class="icon-btn tiny" type="button" title="Previous match">↑</button>
+        <button id="inchat-next" class="icon-btn tiny" type="button" title="Next match">↓</button>
+        <button id="inchat-close" class="icon-btn tiny" type="button" aria-label="Close search">×</button>
+      </div>
+
+      <!-- Pinned Message Strip -->
+      <div id="pinned-msg-bar" class="pinned-msg-bar" hidden>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>
+        <button id="pinned-msg-jump" class="pinned-msg-text" type="button"></button>
+        <button id="pinned-msg-clear" class="icon-btn tiny" type="button" title="Unpin">×</button>
+      </div>
+
+      <!-- Minimized Active Call Strip -->
+      <div id="call-mini-bar" class="call-mini-bar" hidden>
+        <span class="status-dot live"></span>
+        <span id="call-mini-label" class="call-mini-label">Encrypted Call · 00:00</span>
+        <span id="call-mini-sas" class="sas-chip"></span>
+        <div class="call-mini-actions">
+          <button id="call-mini-mute" class="icon-btn tiny" type="button" title="Mute / Unmute"></button>
+          <button id="call-mini-expand" class="icon-btn tiny" type="button" title="Expand call view"></button>
+          <button id="call-mini-end" class="call-end-mini" type="button" title="End call">End</button>
+        </div>
+      </div>
+
+      <!-- Workspace Body -->
+      <div class="workspace-body">
+        <div class="chat-column-wrap">
+          <div id="drop-overlay" class="drop-overlay" hidden>
+            <div class="drop-card">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+              <div>Drop image, GIF, video, or file (E2EE)</div>
+            </div>
+          </div>
+
+          <!-- Messages Stream -->
+          <div id="message-scroll" class="message-scroll">
+            <div id="message-stream" class="message-stream"></div>
+          </div>
+
+          <!-- WhatsApp-Style No-Chat-Selected Landing View (Default on Reload!) -->
+          <div id="chat-unselected-view" class="chat-unselected-view" hidden></div>
+
+          <!-- Per-Chat Permanent Shared Photo Albums View -->
+          <div id="albums-view" class="sub-view" hidden></div>
+
+          <!-- Per-Chat Bulletin Board (Notes) View -->
+          <div id="notes-view" class="sub-view" hidden></div>
+
+          <!-- Per-Chat Real-Time Multiplayer Collaborative Code Workspace (PC & Mobile!) -->
+          <div id="code-view" class="sub-view code-sub-view" hidden></div>
+
+          <!-- Composer Dock (Scroll-to-bottom, floating typing indicator & pickers anchor cleanly above!) -->
+          <div class="composer-dock" id="composer-dock">
+            <!-- Floating Typing / Voice Recording Indicator (NEVER cut in half when scrolling up!) -->
+            <div id="typing-bubble-slot" class="floating-typing-slot" aria-live="polite">
+              <div class="typing-bubble">
+                <span id="typing-rec-ic" class="typing-rec-ic" hidden></span>
+                <div id="typing-dots" class="typing-dots"><span></span><span></span><span></span></div>
+                <span id="typing-label" class="typing-bubble-name"></span>
+              </div>
+            </div>
+
+            <!-- GIF Hover Full-Size Pop-Out Preview (Discord / GIPHY style!) -->
+            <div id="gif-hover-preview" class="gif-hover-preview" hidden>
+              <img id="gif-hover-img" src="" alt="" />
+              <div id="gif-hover-cap" class="gif-hover-cap"></div>
+            </div>
+            <!-- Dynamically positioned Scroll-to-Bottom Button (never overlaps composer or reply bars!) -->
+            <button id="btn-scroll-bottom" class="scroll-bottom-btn" type="button" hidden aria-label="Scroll to latest">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <polyline points="19 12 12 19 5 12"></polyline>
+              </svg>
+              <span id="scroll-unread-badge" class="scroll-badge" hidden>0</span>
+            </button>
+            <!-- :shortcode: Emoji Autocomplete Popover -->
+            <div id="shortcode-popup" class="shortcode-popup" hidden></div>
+
+            <!-- Real-time Sticker Autosuggest Strip -->
+            <div id="sticker-suggest" class="sticker-suggest" hidden></div>
+
+            <!-- Bulk Shift+Drag Selection Bar -->
+            <div id="bulk-bar" class="bulk-bar" hidden>
+              <span id="bulk-count" class="bulk-count">0 selected</span>
+              <div class="bulk-actions">
+                <button id="btn-bulk-copy" class="btn btn-secondary sm" type="button">Copy</button>
+                <button id="btn-bulk-delete" class="btn btn-danger sm" type="button">Delete (Shift+⌫)</button>
+                <button id="btn-bulk-cancel" class="icon-btn tiny" type="button" title="Cancel selection (Esc)">×</button>
+              </div>
+            </div>
+
+            <!-- Unified Emoji / GIFs / Stickers / 6-Layer Collage Picker -->
+            <div id="emoji-picker" class="emoji-picker" hidden>
+              <div class="ep-mode-tabs">
+                <button class="ep-mode-btn active" data-ep-mode="emoji" type="button">Emoji</button>
+                <button class="ep-mode-btn" data-ep-mode="gifs" type="button">GIFs</button>
+                <button class="ep-mode-btn" data-ep-mode="stickers" type="button">Stickers</button>
+                <button class="ep-mode-btn" data-ep-mode="collage" type="button">Collage <span id="collage-count-badge">0/6</span></button>
+              </div>
+              <div id="ep-pane-emoji" class="ep-pane">
+                <div class="ep-head">
+                  <input id="ep-search" type="search" name="ep_q" autocomplete="off" data-lpignore="true" data-1p-ignore="true" readonly placeholder="Search emoji (e.g. sob, skull, fire)…" />
+                </div>
+                <div id="ep-cats" class="ep-cats"></div>
+                <div id="ep-grid" class="ep-grid"></div>
+              </div>
+              <div id="ep-pane-gifs" class="ep-pane" hidden>
+                <div class="ep-head">
+                  <input id="gif-search" type="search" name="gif_q" autocomplete="off" data-lpignore="true" data-1p-ignore="true" readonly placeholder="Search GIPHY GIFs (cats, meme, anime…)" />
+                </div>
+                <div class="ep-cats" id="gif-cats"></div>
+                <div class="gif-grid" id="gif-grid"></div>
+                <div class="ep-attr">Powered by GIPHY</div>
+              </div>
+              <div id="ep-pane-stickers" class="ep-pane" hidden>
+                <div class="ep-head">
+                  <input id="stk-search" type="search" name="stk_q" autocomplete="off" data-lpignore="true" data-1p-ignore="true" readonly placeholder="Search GIPHY &amp; animated stickers…" />
+                </div>
+                <div class="ep-cats" id="stk-packs"></div>
+                <div class="stk-grid" id="stk-grid"></div>
+                <div class="ep-attr" id="stk-attr">Powered by GIPHY &amp; Google Noto Animated</div>
+                <input id="custom-sticker-input" type="file" accept="image/png,image/webp,image/gif,image/jpeg" hidden />
+              </div>
+              <div id="ep-pane-collage" class="ep-pane" hidden>
+                <div class="collage-stage-wrap">
+                  <div id="collage-canvas" class="collage-canvas">
+                    <div id="collage-empty-hint" class="collage-empty-hint">Tap + on up to 6 stickers to layer &amp; drag them here</div>
+                  </div>
+                </div>
+                <div id="collage-controls" class="collage-controls" hidden>
+                  <label class="col-ctrl"><span>Size</span><input id="col-scale" type="range" min="0.5" max="1.8" step="0.05" value="1" /></label>
+                  <label class="col-ctrl"><span>Tilt</span><input id="col-rot" type="range" min="-50" max="50" step="2" value="0" /></label>
+                  <button id="col-remove" class="icon-btn tiny" type="button" title="Remove selected layer">×</button>
+                </div>
+                <div class="collage-foot">
+                  <button id="col-add-btn" class="btn btn-secondary sm" type="button">+ Pick Stickers</button>
+                  <button id="col-clear-btn" class="btn btn-secondary sm" type="button">Clear</button>
+                  <button id="col-send-btn" class="btn btn-primary sm" type="button" disabled>Send Collage</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Admin Visitor Verification Strip -->
+            <div id="context-strip" class="context-strip" hidden>
+              <div id="context-strip-text" class="context-strip-text"></div>
+              <button id="context-strip-btn" class="context-strip-btn" type="button">Inspect</button>
+            </div>
+
+            <!-- Reply / Edit / Media Staging -->
+            <div id="composer-staging" class="composer-staging" hidden>
+              <div id="edit-banner" class="reply-preview edit" hidden>
+                <div class="reply-preview-body">
+                  <span class="reply-preview-author" style="color:var(--amber)">Editing message</span>
+                  <span id="edit-banner-text" class="reply-preview-text"></span>
+                </div>
+                <button id="btn-cancel-edit" class="icon-btn tiny" type="button" aria-label="Cancel edit">×</button>
+              </div>
+              <div id="reply-preview" class="reply-preview" hidden>
+                <div class="reply-preview-body">
+                  <span id="reply-preview-author" class="reply-preview-author"></span>
+                  <span id="reply-preview-text" class="reply-preview-text"></span>
+                </div>
+                <button id="btn-clear-reply" class="icon-btn tiny" type="button" aria-label="Cancel reply">×</button>
+              </div>
+              <div id="media-preview" class="image-preview" hidden>
+                <div id="media-preview-thumb-wrap" class="media-thumb-mini"></div>
+                <div class="reply-preview-body">
+                  <span id="media-preview-name" class="reply-preview-author"></span>
+                  <span id="media-preview-meta" class="reply-preview-text"></span>
+                </div>
+                <button id="btn-edit-media" class="btn btn-secondary sm" type="button" hidden>Edit</button>
+                <button id="btn-clear-media" class="icon-btn tiny" type="button" aria-label="Remove attachment">×</button>
+              </div>
+            </div>
+
+            <!-- Voice Recording Live Bar -->
+            <div id="voice-rec-bar" class="voice-rec-bar" hidden>
+              <span class="rec-dot"></span>
+              <span id="voice-rec-timer" class="rec-timer">0:00</span>
+              <div id="voice-rec-bars" class="rec-bars">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <button id="btn-voice-cancel" class="btn btn-secondary sm" type="button">Cancel</button>
+              <button id="btn-voice-send" class="btn btn-primary sm" type="button">Send Voice</button>
+            </div>
+
+            <!-- Composer Input Box -->
+            <div class="composer-box" id="composer-box">
+              <button id="btn-attach" class="composer-icon-btn" type="button" title="Attach image, GIF, video, or file" data-icon="plus" data-icon-size="16"></button>
+              <input id="file-attach-input" type="file" accept="image/*,video/*,audio/*,.gif,.webp,.mp4,.webm,.pdf,.txt,.zip" hidden />
+
+              <textarea
+                id="composer-input"
+                class="composer-input"
+                rows="1"
+                placeholder="Message… (just start typing, or try :sob:)"
+                autocomplete="off"
+                data-lpignore="true"
+                spellcheck="true"
+              ></textarea>
+
+              <div class="composer-actions">
+                <button id="btn-gif-picker" class="composer-icon-btn gif-key-btn" type="button" title="Search GIPHY GIFs &amp; Stickers">
+                  <span>GIF</span>
+                </button>
+                <button id="btn-emoji-picker" class="composer-icon-btn" type="button" title="Emoji, GIFs &amp; Stickers (or type :sob:)" data-icon="smile" data-icon-size="16"></button>
+                <button id="btn-voice-rec" class="composer-icon-btn" type="button" title="Record encrypted voice note" data-icon="mic" data-icon-size="16"></button>
+                <button id="btn-send" class="send-btn" type="button" title="Send (Enter) · Hold or right-click for Silent Send" disabled aria-label="Send message">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="19" x2="12" y2="5"></line>
+                    <polyline points="6 11 12 5 18 11"></polyline>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Compact Composer Footer -->
+            <div class="composer-footer">
+              <span class="footer-note" id="footer-note">E2EE · ↑ edit · Shift+Click delete · Double-click reply · Ctrl+/ shortcuts</span>
+              <button id="btn-control-hub" class="hub-trigger" type="button" title="Open Command Hub (Ctrl+K)">
+                <span id="hub-trigger-dot" class="hub-dot"></span>
+                <span id="hub-trigger-label">Live 0/6</span>
+                <span id="hub-trigger-sub" class="hub-sub">Obsidian</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Inspector Drawer -->
+        <aside id="inspector-drawer" class="inspector-drawer" hidden>
+          <div class="inspector-head">
+            <span id="inspector-title">Details</span>
+            <button id="btn-close-inspector" class="icon-btn tiny" type="button" aria-label="Close panel">×</button>
+          </div>
+          <div id="inspector-content" class="inspector-content"></div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- Full / Floating Encrypted Call Overlay -->
+  <div id="call-overlay" class="call-overlay" hidden>
+    <div id="call-card" class="call-card">
+      <div class="call-header">
+        <div class="call-peer-info">
+          <span id="call-peer-avatar-host" class="av-host"></span>
+          <div>
+            <div id="call-peer-name" class="call-peer-name">Calling…</div>
+            <div id="call-status-line" class="call-status-line">Setting up E2EE channel…</div>
+          </div>
+        </div>
+        <div class="call-header-right">
+          <span id="call-sas-badge" class="sas-chip" title="Verify this code with the other person to confirm zero interception" hidden></span>
+          <button id="btn-call-minimize" class="icon-btn" type="button" title="Minimize & keep chatting"></button>
+        </div>
+      </div>
+      <div id="call-stage" class="call-stage">
+        <video id="call-remote-video" class="call-remote-video" autoplay muted playsinline></video>
+        <audio id="call-remote-audio" autoplay playsinline></audio>
+        <button id="call-audio-unlock" class="call-unlock-banner" type="button" hidden>
+          <span data-icon="volume" data-icon-size="16"></span>
+          <span>Browser paused call audio — Tap here to hear voice</span>
+        </button>
+        <div id="call-audio-stage" class="call-audio-stage">
+          <div class="call-tiles">
+            <div id="call-tile-local" class="call-tile">
+              <div class="call-tile-ring"><div id="call-local-av"></div></div>
+              <div id="call-local-name" class="call-tile-name">You</div>
+              <div id="call-local-state" class="call-tile-state">Mic Ready</div>
+              <div class="call-meter"><div id="call-local-meter" class="call-meter-fill"></div></div>
+            </div>
+            <div id="call-tile-remote" class="call-tile">
+              <div class="call-tile-ring"><div id="call-remote-av"></div></div>
+              <div id="call-remote-name" class="call-tile-name">Peer</div>
+              <div id="call-remote-state" class="call-tile-state">Waiting to join…</div>
+              <div class="call-meter"><div id="call-remote-meter" class="call-meter-fill"></div></div>
+            </div>
+          </div>
+          <div id="call-telemetry" class="call-telemetry">End-to-end encrypted P2P audio (DTLS-SRTP)</div>
+        </div>
+        <video id="call-local-video" class="call-local-video" autoplay muted playsinline hidden></video>
+      </div>
+      <div id="call-incoming-controls" class="call-controls" hidden>
+        <button id="btn-call-decline" class="call-ctrl-btn danger" type="button">Decline</button>
+        <button id="btn-call-accept" class="call-ctrl-btn accept" type="button">Accept Call</button>
+      </div>
+      <div id="call-active-controls" class="call-controls" hidden>
+        <button id="btn-call-mute" class="call-round-btn" type="button" title="Mute / Unmute Mic"></button>
+        <button id="btn-call-cam" class="call-round-btn" type="button" title="Toggle Camera"></button>
+        <button id="btn-call-screen" class="call-round-btn" type="button" title="Share Screen"></button>
+        <select id="call-mic-select" class="call-mic-select" title="Switch Microphone" hidden></select>
+        <button id="btn-call-reconnect" class="call-round-btn" type="button" title="Reconnect Audio / Restart ICE"></button>
+        <button id="btn-call-hangup" class="call-round-btn hangup" type="button" title="End Call"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3-Pane Frosted Command Hub (Autofill-Immune!) -->
+  <div id="hub-overlay" class="hub-overlay" hidden>
+    <div id="hub-panel" class="hub-panel" role="dialog" aria-label="Command Hub">
+      <div class="hub-rail">
+        <button class="hub-rail-btn active" data-hub-tab="quick" title="Quick Actions" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.7l2.8 5.7 6.3.9-4.55 4.4 1.07 6.25L12 17l-5.62 2.95 1.07-6.25L2.9 9.3l6.3-.9z"/></svg>
+        </button>
+        <button class="hub-rail-btn" data-hub-tab="chats" title="Chats" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        </button>
+        <button class="hub-rail-btn" data-hub-tab="online" title="Online People" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.5"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a3.5 3.5 0 0 1 0 6.75"/></svg>
+        </button>
+        <button class="hub-rail-btn" data-hub-tab="themes" title="Themes" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="13.5" cy="6.5" r=".7" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".7" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".7" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".7" fill="currentColor"/><path d="M12 2a10 10 0 0 0 0 20 1.8 1.8 0 0 0 1.8-1.8c0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2a1.8 1.8 0 0 1 1.8-1.8H17a5 5 0 0 0 5-5c0-4.97-4.48-9-10-9z"/></svg>
+        </button>
+        <button class="hub-rail-btn" data-hub-tab="relays" title="Live Relays" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M5.5 5.5a9.2 9.2 0 0 0 0 13"/><path d="M18.5 5.5a9.2 9.2 0 0 1 0 13"/></svg>
+        </button>
+        <div class="hub-rail-spacer"></div>
+        <button id="hub-new-btn" class="hub-rail-btn" title="New Conversation (Ctrl+N)" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+
+      <div class="hub-center">
+        <div class="hub-search-bar">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+          <input
+            id="hub-search-input"
+            type="search"
+            name="hub_filter_query"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            aria-autocomplete="none"
+            data-lpignore="true"
+            data-1p-ignore="true"
+            data-bwignore="true"
+            data-form-type="other"
+            readonly
+            placeholder="Search chats, online people, themes, relays…"
+          />
+          <button id="hub-search-clear" class="icon-btn tiny" type="button" hidden aria-label="Clear search">×</button>
+        </div>
+        <div id="hub-list" class="hub-list"></div>
+      </div>
+
+      <div class="hub-right">
+        <div class="hub-right-head">
+          <span>Preferences</span>
+          <span id="hub-right-sub" class="hub-right-sub">Chime</span>
+        </div>
+        <div class="hub-right-body">
+          <div class="hub-sublabel">Sound</div>
+          <div class="hub-opt-group" id="hub-sound-group">
+            <button class="hub-opt" data-sound="off" type="button"><span>Off</span><span class="opt-check"></span></button>
+            <button class="hub-opt" data-sound="soft" type="button"><span>Soft</span><span class="opt-check"></span></button>
+            <button class="hub-opt" data-sound="chime" type="button"><span>Chime</span><span class="opt-check"></span></button>
+            <button class="hub-opt" data-sound="loud" type="button"><span>Loud</span><span class="opt-check"></span></button>
+          </div>
+          <div style="padding:6px 4px 2px">
+            <select id="hub-sound-pack" class="hub-pack-select" aria-label="Sound Pack &amp; Seasonal Audio"></select>
+          </div>
+
+          <div class="hub-right-divider"></div>
+          <div class="hub-sublabel">Chat Layout</div>
+          <div class="hub-seg" id="hub-density-seg">
+            <button class="hub-seg-btn active" data-density="bubbles" type="button">Bubbles</button>
+            <button class="hub-seg-btn" data-density="compact" type="button">Compact</button>
+          </div>
+
+          <div class="hub-right-divider"></div>
+
+          <div class="hub-opt-group">
+            <button class="hub-switch-row" id="hub-toggle-minimal" type="button" title="Minimalist distraction-free UI (Ctrl+Shift+L)">
+              <span>Minimal Mode</span>
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </button>
+            <button class="hub-switch-row" id="hub-toggle-silent" type="button" title="LINE Labs: Send messages silently by default (no sound/alert)">
+              <span>Silent Send</span>
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </button>
+            <button class="hub-switch-row" id="hub-toggle-blur" type="button" title="Cafe Privacy Blur (Ctrl+Shift+P)">
+              <span>Privacy Blur</span>
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </button>
+            <button class="hub-switch-row" id="hub-toggle-stealth" type="button">
+              <span>Stealth Tab</span>
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </button>
+            <button class="hub-switch-row" id="hub-toggle-invisible" type="button">
+              <span>Hide Online</span>
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </button>
+            <button class="hub-switch-row" id="hub-toggle-enter" type="button">
+              <span>Enter Sends</span>
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </button>
+            <button class="hub-switch-row" id="hub-toggle-discord" type="button">
+              <span>Discord Ping</span>
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </button>
+          </div>
+        </div>
+
+        <button id="hub-footer-status" class="hub-right-footer" type="button">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>
+          <span id="hub-footer-text">E2EE Active</span>
+          <svg class="caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="18 15 12 9 6 15"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Frosted Glass Modal Host -->
+  <div id="modal-overlay" class="modal-overlay" hidden>
+    <div id="modal-card" class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 id="modal-title">Modal</h3>
+        <button id="modal-close" class="icon-btn tiny" type="button" aria-label="Close">×</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Custom Right-Click & Context Menu -->
+  <div id="popover-menu" class="popover-menu" hidden></div>
+
+  <!-- Native-feeling Mobile Long-Press Action Sheet -->
+  <div id="mobile-sheet-overlay" class="mobile-sheet-overlay" hidden>
+    <div id="mobile-sheet" class="mobile-sheet" role="dialog" aria-modal="true">
+      <div class="mobile-sheet-handle"></div>
+      <div id="mobile-sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- Lightbox with Smooth Scroll-Wheel Zoom/Pan + Private Photo OCR & Translate -->
+  <div id="lightbox" class="lightbox" hidden>
+    <div class="lb-topbar">
+      <div class="lb-tools" id="lb-image-tools" hidden>
+        <div class="lb-zoom-group">
+          <button id="btn-lb-zout" class="lb-tool-btn" type="button" title="Zoom out (-)">−</button>
+          <span id="lb-zoom-val" class="lb-zoom-val">100%</span>
+          <button id="btn-lb-zin" class="lb-tool-btn" type="button" title="Zoom in (+)">+</button>
+          <button id="btn-lb-rot" class="lb-tool-btn" type="button" title="Rotate 90°">↻</button>
+          <button id="btn-lb-zreset" class="lb-tool-btn" type="button" title="Reset zoom">Reset</button>
+        </div>
+        <button id="btn-lb-ocr" class="lb-tool-btn" type="button" title="Scan &amp; extract text from this photo (private on-device OCR)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+          <span>Scan Text</span>
+        </button>
+        <select id="lb-tr-lang" class="lb-lang-select" aria-label="Target language"></select>
+        <button id="btn-lb-translate" class="lb-tool-btn" type="button" hidden>Translate</button>
+        <a id="btn-lb-download" class="lb-tool-btn" href="#" download="msg-photo">Save</a>
+      </div>
+      <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Close">×</button>
+    </div>
+    <div class="lb-body">
+      <div id="lightbox-stage" class="lightbox-stage"></div>
+      <div id="lb-ocr-panel" class="lb-ocr-panel" hidden>
+        <div class="lb-ocr-head">
+          <span id="lb-ocr-status">Detected Text</span>
+          <button id="btn-lb-copy-ocr" class="btn btn-secondary sm" type="button">Copy</button>
+        </div>
+        <textarea id="lb-ocr-text" class="lb-ocr-text" rows="5" placeholder="Scanning image…"></textarea>
+        <div id="lb-tr-wrap" hidden>
+          <div class="lb-ocr-head" style="margin-top:8px">
+            <span id="lb-tr-label">Translation</span>
+            <button id="btn-lb-copy-tr" class="btn btn-secondary sm" type="button">Copy</button>
+          </div>
+          <textarea id="lb-tr-text" class="lb-ocr-text" rows="4" readonly></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js?v=title1"></script>
+</body>
+</html>

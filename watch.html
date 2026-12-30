@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Msg Watch Room</title>
+    <link rel="stylesheet" href="watch.css">
+</head>
+
+<body>
+    <header>
+        <h1>Watch room</h1><a href="https://5ivesaw.github.io/msg/">Back to Msg</a>
+    </header>
+    <main>
+        <section>
+            <div class="row"><button id="create">Create room</button><button id="copy" disabled>Copy room
+                    link</button><span id="status" role="status">Not connected</span></div>
+            <p>Anyone with the room link can control playback and read or send chat. Room chat is not end-to-end
+                encrypted.</p>
+            <div id="screen"><span>Choose a video to begin</span></div>
+            <div class="row"><input id="url" type="url" placeholder="YouTube or direct video URL"
+                    aria-label="Video URL"><button id="load" disabled>Load for room</button></div>
+            <p>YouTube embeds and direct MP4, WebM or Ogg links work only when the provider permits playback. Webpage
+                links and protected streams may not work.</p>
+            <div class="row"><button id="play" disabled>Play</button><button id="pause" disabled>Pause</button><input
+                    id="seek" type="number" min="0" step="1" value="0" aria-label="Seek time in seconds"><button id="go"
+                    disabled>Seek</button><button id="fullscreen">Full screen</button></div>
+            <p id="time">0:00</p>
+            <p>Use the room controls to sync playback. Each viewer may need to click Play due to browser autoplay
+                restrictions.</p>
+        </section>
+        <section>
+            <h2>Room chat</h2>
+            <div id="messages" aria-live="polite"></div>
+            <div class="row"><input id="name" type="text" maxlength="40" placeholder="Name" aria-label="Name"></div>
+            <form id="chat" class="row"><input id="message" type="text" maxlength="1000" placeholder="Message"
+                    aria-label="Message"><button id="send" disabled>Send</button></form>
+        </section>
+    </main>
+    <script src="watch.js" defer></script>
+</body>
+
+</html>
